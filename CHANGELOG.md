@@ -2,6 +2,10 @@
 
 All notable changes to **Stata Workbench MCP** are recorded here. The project is an independent MIT implementation initially authored by [Karuisawa-Mrs](https://github.com/Karuisawa-Mrs). Date: 2026-12-29.
 
+## Unreleased
+
+- Added the portable Stata Workbench agent skill under [`skills/stata-workbench/`](skills/stata-workbench/README.md): explicit session/batch choice, result classification, polling and cancellation recovery, UTF-8 log cursor recipes, and native project logs/provenance guidance for economics research. The skill is a repository resource, not bundled into the server wheel; installation in a Harness is a separate copy to its local skills directory. The server code and v0.1.0 release artifacts are unchanged.
+
 ## v0.1.0 — public preview
 
 First independently implemented local release. Install from source or a locally built wheel; this release is **not published to PyPI**. See the [English README](README.md) and [简体中文说明](README.zh-CN.md) for install and client configuration.

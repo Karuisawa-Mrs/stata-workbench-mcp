@@ -330,6 +330,12 @@ stdio 模式不是启动 `serve`，而是 `& '.\.venv\Scripts\stata-workbench.ex
 
 ## 9. 排错入口、协作与许可
 
+## 10. 配套 Agent Skill
+
+仓库随附供智能体阅读的 [`skills/stata-workbench/`](skills/stata-workbench/README.md)。入口是 [SKILL.md](skills/stata-workbench/SKILL.md)，配套 [API 与分页/恢复配方](skills/stata-workbench/references/api-and-recipes.md)和[经济研究中的日志、溯真与安全用法](skills/stata-workbench/references/economics-research.md)。它教智能体先选显式会话或独立批处理，正确区分终态、返回码与回显文字，轮询而不重复提交，按字节游标读 UTF-8 日志，谨慎取消/重建，以及把研究结果写入项目自有日志而不是把服务捕获日志冒充交付件。
+
+这是独立的可移植 Agent Skill（Markdown + YAML frontmatter），不是 Python 包的替代品；**升级或安装 wheel 不会自动把它装进任何 Harness**。请把整个 `skills/stata-workbench` 目录复制到所用 Harness 的本地技能根（见[skill 安装说明](skills/stata-workbench/README.md)），例如 DSH 用户级 `~/.dsh/skills/stata-workbench`，再确认技能目录列出 `stata-workbench` 且 MCP 工具已连接。DSH 通过 `serverName` 注册工具（示例 `mcp__stata-workbench__server_info`）；其他客户端以实际工具名为准。它不捆绑 Stata、凭据、安装脚本或许可证，也不会代替经济研究工作台自己的 User-Only 采纳与冻结规则。
+
 常见问题（`doctor` 路径、`pyvenv.cfg`/乱码 `.pth`、`mcs` 不存在、启动超时、没有默认会话、`working_dir` 被拒绝、日志解码或偏移、超时后的重建、端口冲突）见[中文排错指南](docs/guides/troubleshooting.zh.md)。配置逐项细节见[配置参考](docs/guides/configuration.zh.md)，工具/字段/终态详见[工具与生命周期](docs/guides/tools.zh.md)，示例总览见[examples](examples/README.md)。文档总入口在 [docs/README.md](docs/README.md)。
 
 开发与测试约定见 [CONTRIBUTING.md](CONTRIBUTING.md)，漏洞私密报告方式见 [SECURITY.md](SECURITY.md)，本快照的已知范围与验证边界见 [CHANGELOG.md](CHANGELOG.md)。项目采用 [MIT License](LICENSE)，版权 © 2026 Karuisawa-Mrs；该许可只覆盖本仓库独立编写的代码与文档，不授予 Stata、PyStata 或任何第三方数据的权利，也不会替代你的 Stata 许可义务。

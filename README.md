@@ -268,6 +268,10 @@ This uses only synthetic toy data. It is a usage walkthrough; the evidence and l
 
 Additional Chinese guides: [documentation index](docs/README.md), [configuration](docs/guides/configuration.zh.md), [tools and lifecycle](docs/guides/tools.zh.md), [tutorial](docs/guides/tutorial.zh.md), and [troubleshooting](docs/guides/troubleshooting.zh.md).
 
+## Agent skill for this MCP
+
+The repository ships an agent skill at [`skills/stata-workbench/`](skills/stata-workbench/README.md). Its entry [`SKILL.md`](skills/stata-workbench/SKILL.md) teaches an agent to select explicit session or independent batch, distinguish job status from return text, poll pending work without duplicate submission, page UTF-8 logs with byte offsets, cancel/recover safely and preserve research provenance. It is a portable Agent Skill (Markdown and YAML frontmatter), separate from the Python package; installing or upgrading the wheel does not automatically install it into a Harness. Copy the full skill directory to the Harness's local skill root as described in the [skill installation note](skills/stata-workbench/README.md), then verify the catalog lists `stata-workbench` and the tools are connected. The skill's examples use bare operations with a clearly identified DSH `mcp__stata-workbench__*` naming example; your client's actual registered names remain authoritative. It does not bundle Stata, credentials or registry scripts.
+
 ## Development, verification, and license
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the local development workflow, test expectations, and documentation/example conventions. Locally, the protocol/state-machine suite and licensed real-Stata integration suite passed; GitHub-hosted checks cover the unlicensed tests, not a claim of running Stata on every platform. The [changelog](CHANGELOG.md) records the verification boundary and remaining limitations.
