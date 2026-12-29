@@ -1,0 +1,29 @@
+# Security policy
+
+Stata Workbench MCP is an independent, early **local** execution tool. v0.1.0 does not provide remote authentication or multi-tenant isolation. Please read the boundary below and practice safe disclosure.
+
+## Supported versions
+
+Only the current v0.1.0 public preview in this repository is in scope. It is not distributed on PyPI and does not promise universal Stata/Python/platform compatibility. Report vulnerabilities through the private advisory linked below rather than a public issue containing exploit details or data. Older snapshots, unpublished forks, third-party bundles, modifications, and downstream deployments are not supported here. Do not include sensitive real data when reporting any issue.
+
+## Report a vulnerability privately
+
+Use the repository's private vulnerability reporting route if enabled: **[Report a vulnerability](https://github.com/Karuisawa-Mrs/stata-workbench-mcp/security/advisories/new)**. Use a private security advisory rather than a public issue with exploitation details, secrets, or sample licensed data. If private reporting is not available to you, open a minimal public issue *requesting a private channel* without technical exploit details, credentials, or sensitive attachments. Do not publish a working exploit before the maintainer has had a reasonable opportunity to triage it. This policy makes no promise of a response-time SLA, bounty, or commercial support.
+
+Include, when safe: affected version/commit, Windows/Stata/PyStata/Python versions only as relevant, a concise reproduction using synthetic data, expected versus observed behavior, and an impact assessment. **Never send Stata license codes/files, passwords, API tokens, real `.dta`, research output, raw logs, or `state.json` unless a maintainer explicitly provides a secure and appropriate arrangement after you have sanitized them.** Mask local usernames/paths and business data first. A report should be sufficient to reproduce the problem with dummy material.
+
+## What counts as in scope
+
+Examples: supervisor state bugs that falsely report `succeeded` or reuse a runtime declared lost; unhandled terminal/cleanup defects that can leave a trusted computation running; path-validation bypass in the supervisor's `working_dir` / `run_file` admission that contradicts the documented boundary; MCP or HTTP transport problems such as unexpected exposure beyond loopback or broken DNS-rebinding/origin protections; disclosure by default logging that exceeds the documented local-trusted-user model. The expected behavior described below matters: **Stata code reading outside `allowed_roots`, spawning processes, or using the network is not a sandbox escape because arbitrary Stata code is trusted and no code sandbox is claimed.** Issues requiring an untrusted local user, modification of the user's own licensed Stata installation, or already-compromised host privileges should be discussed as limitations rather than assumed in-scope vulnerabilities.
+
+## Security model and safer operation
+
+- **User-supplied Stata/PyStata.** You must independently install and license Stata and follow its terms. This project bundles no Stata/PyStata, no license, and no bypass. Take Stata and PyStata security updates and configuration guidance from their vendor. Never send license material to this project.
+- **Arbitrary trusted local code.** Treat every submitted `run_code` or do-file as running with your OS account's permissions. Stata can read/modify files outside allowed roots, load extensions, call external commands, and contact the network according to the machine's privileges. `allowed_roots` checks only supervisor input paths. Run under an appropriate least-privileged OS account, use only trusted scripts/data, and follow institutional controls for licensed software and sensitive research.
+- **stdio and loopback HTTP are not isolation.** Stdio is a child process spawned by a trusted local client, and loopback servers can be reached by local processes. v0.1.0 provides no login, token auth, RBAC, multi-tenancy, TLS termination, remote bind option, or container sandbox. Never publish the local ports through a reverse proxy, tunnel, port forwarding, or rebinding workaround. Keep default loopback and Host/Origin protections. Other services must not be auto-adopted; do not modify existing DSH MCP servers or port-4000 configurations when adding this tool.
+- **Sensitive logs by design.** Commands echoed by Stata, values/estimates, paths, errors, and runtime stack traces may enter `jobs/*.log`, `logs/runtime-*.log`, `state.json`, and MCP error strings. Logs are not automatically redacted or encrypted at the application layer. Keep `SWM_DATA_DIR` private, choose retention/cleanup yourself, and check institutional data rules before copying logs into tickets or chat. `SWM_MAX_JOBS` pruning only bounds retained job records/logs; there is no security-grade wipe guarantee.
+- **No real material in the repository or reports.** Commit only synthetic examples and sanitized issues. Never publish datasets, tokens, passwords, license keys/files, real logs, state caches, or production configs. Before sharing diagnostics, inspect and redact. If a credential was accidentally exposed, revoke/rotate it through its issuer; this project cannot revoke or recover your Stata license, API credentials, or datasets.
+
+## Dependency and Stata updates
+
+This is an early maintained snapshot, not a guarantee of timely updates or a CERT. Contributions of safe fixes, synthetic regression tests, and documentation improvements are welcome via [CONTRIBUTING.md](CONTRIBUTING.md). Report Stata/PyStata and third-party SDK vulnerabilities to their respective maintainers as well when the issue lies there. Only a maintainer can publish security advisories or alter private GitHub settings; this document does not claim a dedicated security mailbox, encrypted email key, bounty, or any GitHub action has been configured.

@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      run_real_stata:
+        description: Run licensed Stata integration tests on the configured self-hosted runner
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  test-without-stata:
+    name: Python ${{ matrix.python }} on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.11", "3.12", "3.13"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: ${{ matrix.python }}
+          enable-cache: true
+      - name: Create isolated environment
+        run: uv venv --python ${{ matrix.python }} .venv
+      - name: Install with development tools
+        run: uv pip install --python .venv/bin/python -e ".[dev]"
+        if: runner.os != 'Windows'
+      - name: Install with development tools (Windows)
+        run: uv pip install --python .venv\Scripts\python.exe -e ".[dev]"
+        if: runner.os == 'Windows'
+      - name: Lint
+        run: uv run --no-sync ruff check src tests
+      - name: Unit and protocol state-machine tests (no Stata)
+        run: uv run --no-sync pytest tests -q --tb=short -m "not stata"
+      - name: Build distributions (Linux, Python 3.11)
+        if: runner.os == 'Linux' && matrix.python == '3.11'
+        run: uv run --no-sync python -m build
+      - name: Inspect distribution contents (Linux, Python 3.11)
+        if: runner.os == 'Linux' && matrix.python == '3.11'
+        run: |
+          uv run --no-sync python -m zipfile -l dist/*.whl
+          uv run --no-sync python -m tarfile -l dist/*.tar.gz
+
+  real-stata:
+    name: Licensed Stata integration (optional self-hosted runner)
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.run_real_stata == 'true' && vars.SWM_TEST_STATA_HOME != ''
+    runs-on: [self-hosted, Windows, x64, stata-19]
+    continue-on-error: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.11"
+      - name: Install in isolated local environment
+        shell: pwsh
+        run: |
+          uv venv --python 3.11 .venv-stata-ci
+          uv pip install --python .venv-stata-ci\Scripts\python.exe --no-deps -e .
+          uv pip install --python .venv-stata-ci\Scripts\python.exe pytest ruff
+      - name: Run integration suite (requires an authorized Stata on the runner)
+        shell: pwsh
+        env:
+          SWM_TEST_STATA_HOME: ${{ vars.SWM_TEST_STATA_HOME }}
+        run: .venv-stata-ci\Scripts\python.exe -m pytest tests/test_real_stata.py -q --tb=short
+      # No Stata license, installer or activation data is stored in this repository.
+      # This job only runs when manually dispatched with run_real_stata=true,
+      # a configured SWM_TEST_STATA_HOME variable and an authorized self-hosted runner.

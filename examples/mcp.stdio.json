@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "stata-workbench": {
+      "command": "D:\\path\\to\\stata-workbench-mcp\\.venv\\Scripts\\stata-workbench.exe",
+      "args": ["mcp"],
+      "env": {
+        "SWM_EDITION": "mp",
+        "SWM_STATA_HOME": "D:\\path\\to\\your\\Stata",
+        "SWM_PYSTATA_PATH": "D:\\path\\to\\your\\Stata\\utilities",
+        "SWM_PYTHON": "D:\\path\\to\\stata-workbench-mcp\\.venv\\Scripts\\python.exe",
+        "SWM_DATA_DIR": "D:\\swm\\data",
+        "SWM_ALLOWED_ROOTS": "D:\\swm\\projects;D:\\swm\\demo"
+      }
+    }
+  }
+}

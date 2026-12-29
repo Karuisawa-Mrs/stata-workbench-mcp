@@ -1,0 +1,10 @@
+# Additive DSH mcp-manager overlay fragment; not a complete profile file.
+# Start `stata-workbench serve --port 43217` separately before connecting.
+# Leave existing plugins/servers and any port-4000 integration untouched.
+- insert:
+    - id: mcp-server-stata-workbench
+      name: '@deepseek-ai/dsh-mcp-manager/server'
+      config:
+        serverName: stata-workbench
+        transport: streamable-http
+        url: http://127.0.0.1:43217/mcp
